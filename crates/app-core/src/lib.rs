@@ -1,3 +1,6 @@
+use tracing::info;
+
 pub fn initialize() {
-    println!("[APP CORE] Core initialized.");
+    info!("Application core initialized");
+    info!("Lumedity Bedrock foundation is ready");
 }

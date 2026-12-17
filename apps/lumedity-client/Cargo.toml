@@ -8,3 +8,4 @@ authors.workspace = true
 [dependencies]
 lumedity-app-core = { path = "../../crates/app-core" }
 lumedity-diagnostics = { path = "../../crates/diagnostics" }
+tracing.workspace = true
