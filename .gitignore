@@ -1,0 +1,16 @@
+# Rust build artifacts
+/target/
+
+# IDE
+.idea/
+.vscode/
+
+# Android build
+.gradle/
+build/
+local.properties
+
+# Temporary files
+*.tmp
+*.log
+.DS_Store
