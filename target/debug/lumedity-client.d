@@ -1,0 +1,1 @@
+/data/data/com.termux/files/home/lumedity-bedrock/target/debug/lumedity-client: /data/data/com.termux/files/home/lumedity-bedrock/apps/lumedity-client/src/main.rs /data/data/com.termux/files/home/lumedity-bedrock/crates/app-core/src/lib.rs /data/data/com.termux/files/home/lumedity-bedrock/crates/diagnostics/src/lib.rs

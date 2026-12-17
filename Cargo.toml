@@ -1,0 +1,13 @@
+[workspace]
+resolver = "3"
+members = [
+    "apps/lumedity-client",
+    "crates/app-core",
+    "crates/diagnostics",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Lumedity Developer"]

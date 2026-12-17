@@ -1,0 +1,10 @@
+[package]
+name = "lumedity-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+lumedity-app-core = { path = "../../crates/app-core" }
+lumedity-diagnostics = { path = "../../crates/diagnostics" }
