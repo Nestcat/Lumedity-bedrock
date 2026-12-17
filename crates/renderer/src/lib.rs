@@ -14,7 +14,8 @@ fn main() {
 }
 "#;
 
-pub async fn detect_adapters() {
+pub async fn detect_adapters() -> String {
+    let mut report = String::from("LUMEDITY GPU DETECTION\n\n");
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
 
     info!("Scanning available GPU adapters...");
@@ -24,9 +25,10 @@ pub async fn detect_adapters() {
         .await;
 
     if adapters.is_empty() {
-        warn!("No compatible GPU adapters found");
-        return;
-    }
+    warn!("No compatible GPU adapters found");
+    report.push_str("No compatible GPU adapters found.\n");
+    return report;
+}   
 
     for (index, adapter) in adapters.iter().enumerate() {
         let gpu = adapter.get_info();
@@ -34,6 +36,12 @@ pub async fn detect_adapters() {
         info!("========== GPU Adapter {} ==========", index + 1);
         info!("Name: {}", gpu.name);
         info!("Backend: {:?}", gpu.backend);
+
+        report.push_str(&format!(
+    "Adapter: {}\nBackend: {:?}\n",
+    gpu.name,
+    gpu.backend
+));
 
         let descriptor = wgpu::DeviceDescriptor {
             label: Some("Lumedity Bedrock Device"),
@@ -49,8 +57,19 @@ pub async fn detect_adapters() {
         };
 
         info!("GPU Device: INITIALIZED");
+        report.push_str("Device: INITIALIZED\n");
 
-        let _triangle_pipeline = pipeline::test_triangle(&device, &queue);
+        let triangle_passed = pipeline::test_triangle(&device, &queue);
+
+if triangle_passed {
+    info!("GPU TRIANGLE TEST: PASSED");
+} else {
+    warn!("GPU TRIANGLE TEST: FAILED");
+}
+report.push_str(&format!(
+    "Triangle Test: {}\n",
+    if triangle_passed { "PASSED" } else { "FAILED" }
+));
 
         let storage_buffer = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("Lumedity Storage Buffer"),
@@ -142,10 +161,12 @@ pub async fn detect_adapters() {
                     info!("GPU Buffer Readback: {}", value);
 
                     if value == 123456789 {
-                        info!("GPU DATA VALIDATION: PASSED");
-                    } else {
-                        warn!("GPU DATA VALIDATION: FAILED");
-                    }
+    info!("GPU DATA VALIDATION: PASSED");
+    report.push_str("Compute Test: PASSED\n");
+} else {
+    warn!("GPU DATA VALIDATION: FAILED");
+    report.push_str("Compute Test: FAILED\n");
+}
                 }
                 Ok(Err(error)) => {
                     warn!("GPU Buffer Mapping failed: {}", error);
@@ -159,4 +180,5 @@ pub async fn detect_adapters() {
             }
         }
     }
+    report
 }

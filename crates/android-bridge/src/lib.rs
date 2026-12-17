@@ -26,14 +26,18 @@ pub extern "system" fn Java_com_lumedity_bedrock_MainActivity_nativeInitialize(
 
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_lumedity_bedrock_MainActivity_nativeDetectGpu(
-    _env: JNIEnv,
+    env: JNIEnv,
     _class: JClass,
-) {
+) -> jstring {
     info!("Starting Lumedity GPU detection");
 
-    std::thread::spawn(|| {
-        pollster::block_on(lumedity_renderer::detect_adapters());
+    let report = pollster::block_on(
+        lumedity_renderer::detect_adapters()
+    );
 
-        info!("Lumedity GPU detection completed");
-    });
+    info!("Lumedity GPU detection completed");
+
+    env.new_string(report)
+        .expect("Failed to create GPU report string")
+        .into_raw()
 }

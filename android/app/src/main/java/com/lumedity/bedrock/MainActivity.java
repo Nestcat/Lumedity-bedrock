@@ -10,7 +10,7 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
 
     private static native String nativeInitialize();
-    private static native void nativeDetectGpu();
+    private static native String nativeDetectGpu();
 
     static {
         System.loadLibrary("lumedity_android_bridge");
@@ -46,6 +46,7 @@ public class MainActivity extends Activity {
         status.setText("GPU detection not started");
         status.setTextColor(0xFFFFFFFF);
         status.setGravity(Gravity.CENTER);
+        status.setTextSize(14);
 
         gpuButton.setOnClickListener(view -> {
             status.setText("GPU detection running...");
@@ -53,17 +54,18 @@ public class MainActivity extends Activity {
 
             new Thread(() -> {
                 try {
-                    nativeDetectGpu();
+                    String report = nativeDetectGpu();
 
                     runOnUiThread(() -> {
-                        status.setText(
-                            "GPU scan started.\nCheck Android logs."
-                        );
+                        status.setText(report);
                         gpuButton.setEnabled(true);
                     });
+
                 } catch (Exception error) {
                     runOnUiThread(() -> {
-                        status.setText("GPU detection failed");
+                        status.setText(
+                            "GPU detection failed:\n" + error.getMessage()
+                        );
                         gpuButton.setEnabled(true);
                     });
                 }
