@@ -1,0 +1,15 @@
+[package]
+name = "lumedity-android-bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "0.21.1"
+tracing.workspace = true
+lumedity-app-core = { path = "../app-core" }
+lumedity-diagnostics = { path = "../diagnostics" }

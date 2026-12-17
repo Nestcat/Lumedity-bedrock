@@ -5,6 +5,7 @@ members = [
     "crates/app-core",
     "crates/diagnostics",
     "crates/renderer",
+    "crates/android-bridge",
 ]
 
 [workspace.package]
