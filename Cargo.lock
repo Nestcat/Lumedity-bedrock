@@ -437,6 +437,8 @@ dependencies = [
  "jni",
  "lumedity-app-core",
  "lumedity-diagnostics",
+ "lumedity-renderer",
+ "pollster",
  "tracing",
 ]
 

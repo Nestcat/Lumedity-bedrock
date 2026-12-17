@@ -13,3 +13,5 @@ jni = "0.21.1"
 tracing.workspace = true
 lumedity-app-core = { path = "../app-core" }
 lumedity-diagnostics = { path = "../diagnostics" }
+lumedity-renderer = { path = "../renderer" }
+pollster.workspace = true
