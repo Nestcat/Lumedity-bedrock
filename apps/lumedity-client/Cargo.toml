@@ -9,3 +9,5 @@ authors.workspace = true
 lumedity-app-core = { path = "../../crates/app-core" }
 lumedity-diagnostics = { path = "../../crates/diagnostics" }
 tracing.workspace = true
+lumedity-renderer = { path = "../../crates/renderer" }
+pollster.workspace = true

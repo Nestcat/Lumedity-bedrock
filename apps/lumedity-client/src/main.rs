@@ -9,8 +9,12 @@ fn main() {
 
     info!("Project: Rust Bedrock Client");
     info!("Platform: Android ARM64");
-    info!("Graphics: wgpu (planned)");
-    info!("Status: Foundation initialized");
+    info!("Graphics: wgpu 31.0.1");
+    info!("Status: Graphics initialization");
 
     lumedity_app_core::initialize();
+
+    pollster::block_on(lumedity_renderer::detect_adapters());
+
+    info!("Graphics adapter scan completed");
 }

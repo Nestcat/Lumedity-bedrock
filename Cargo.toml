@@ -4,6 +4,7 @@ members = [
     "apps/lumedity-client",
     "crates/app-core",
     "crates/diagnostics",
+    "crates/renderer",
 ]
 
 [workspace.package]
@@ -15,3 +16,6 @@ authors = ["Lumedity Developer"]
 [workspace.dependencies]
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+wgpu = { version = "31.0.1", default-features = false, features = ["std", "vulkan", "gles", "wgsl"] }
+pollster = "0.4"
