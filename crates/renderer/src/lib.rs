@@ -25,10 +25,10 @@ pub async fn detect_adapters() -> String {
         .await;
 
     if adapters.is_empty() {
-    warn!("No compatible GPU adapters found");
-    report.push_str("No compatible GPU adapters found.\n");
-    return report;
-}   
+        warn!("No compatible GPU adapters found");
+        report.push_str("No compatible GPU adapters found.\n");
+        return report;
+    }
 
     for (index, adapter) in adapters.iter().enumerate() {
         let gpu = adapter.get_info();
@@ -38,10 +38,9 @@ pub async fn detect_adapters() -> String {
         info!("Backend: {:?}", gpu.backend);
 
         report.push_str(&format!(
-    "Adapter: {}\nBackend: {:?}\n",
-    gpu.name,
-    gpu.backend
-));
+            "Adapter: {}\nBackend: {:?}\n",
+            gpu.name, gpu.backend
+        ));
 
         let descriptor = wgpu::DeviceDescriptor {
             label: Some("Lumedity Bedrock Device"),
@@ -61,15 +60,15 @@ pub async fn detect_adapters() -> String {
 
         let triangle_passed = pipeline::test_triangle(&device, &queue);
 
-if triangle_passed {
-    info!("GPU TRIANGLE TEST: PASSED");
-} else {
-    warn!("GPU TRIANGLE TEST: FAILED");
-}
-report.push_str(&format!(
-    "Triangle Test: {}\n",
-    if triangle_passed { "PASSED" } else { "FAILED" }
-));
+        if triangle_passed {
+            info!("GPU TRIANGLE TEST: PASSED");
+        } else {
+            warn!("GPU TRIANGLE TEST: FAILED");
+        }
+        report.push_str(&format!(
+            "Triangle Test: {}\n",
+            if triangle_passed { "PASSED" } else { "FAILED" }
+        ));
 
         let storage_buffer = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("Lumedity Storage Buffer"),
@@ -161,12 +160,12 @@ report.push_str(&format!(
                     info!("GPU Buffer Readback: {}", value);
 
                     if value == 123456789 {
-    info!("GPU DATA VALIDATION: PASSED");
-    report.push_str("Compute Test: PASSED\n");
-} else {
-    warn!("GPU DATA VALIDATION: FAILED");
-    report.push_str("Compute Test: FAILED\n");
-}
+                        info!("GPU DATA VALIDATION: PASSED");
+                        report.push_str("Compute Test: PASSED\n");
+                    } else {
+                        warn!("GPU DATA VALIDATION: FAILED");
+                        report.push_str("Compute Test: FAILED\n");
+                    }
                 }
                 Ok(Err(error)) => {
                     warn!("GPU Buffer Mapping failed: {}", error);
@@ -181,4 +180,123 @@ report.push_str(&format!(
         }
     }
     report
+}
+
+#[cfg(target_os = "android")]
+pub async fn render_android_surface(
+    window: &ndk::native_window::NativeWindow,
+    width: u32,
+    height: u32,
+) -> Result<String, String> {
+    use raw_window_handle::{AndroidDisplayHandle, HasWindowHandle, RawDisplayHandle};
+
+    use tracing::{info, warn};
+
+    if width == 0 || height == 0 {
+        return Err("Invalid surface dimensions".into());
+    }
+
+    info!("Creating Android WGPU surface: {}x{}", width, height);
+
+    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
+
+    let raw_window = window
+        .window_handle()
+        .map_err(|e| format!("Window handle error: {e}"))?
+        .as_raw();
+
+    let raw_display: RawDisplayHandle = AndroidDisplayHandle::new().into();
+
+    let surface = unsafe {
+        instance.create_surface_unsafe(wgpu::SurfaceTargetUnsafe::RawHandle {
+            raw_display_handle: Some(raw_display),
+            raw_window_handle: raw_window,
+        })
+    }
+    .map_err(|e| format!("Surface creation failed: {e}"))?;
+
+    info!("Android WGPU surface: CREATED");
+
+    let adapter = instance
+        .request_adapter(&wgpu::RequestAdapterOptions {
+            power_preference: wgpu::PowerPreference::HighPerformance,
+            force_fallback_adapter: false,
+            compatible_surface: Some(&surface),
+            apply_limit_buckets: false,
+        })
+        .await
+        .map_err(|e| format!("Adapter request failed: {e}"))?;
+
+    let adapter_info = adapter.get_info();
+
+    info!("Surface GPU: {}", adapter_info.name);
+    info!("Surface backend: {:?}", adapter_info.backend);
+
+    let descriptor = wgpu::DeviceDescriptor {
+        label: Some("Lumedity Android Surface Device"),
+        ..Default::default()
+    };
+
+    let (device, queue) = adapter
+        .request_device(&descriptor)
+        .await
+        .map_err(|e| format!("Device request failed: {e}"))?;
+
+    let mut config = surface
+        .get_default_config(&adapter, width, height)
+        .ok_or("Surface configuration unavailable")?;
+
+    config.width = width;
+    config.height = height;
+
+    surface.configure(&device, &config);
+
+    info!("Surface configured: {:?}", config.format);
+
+    let pipeline = pipeline::create_triangle_pipeline_for_format(&device, config.format);
+
+    let frame = match surface.get_current_texture() {
+        wgpu::CurrentSurfaceTexture::Success(frame)
+        | wgpu::CurrentSurfaceTexture::Suboptimal(frame) => frame,
+
+        other => {
+            warn!("Surface frame acquisition failed: {:?}", other);
+            return Err(format!("Surface frame unavailable: {other:?}"));
+        }
+    };
+
+    let view = frame.texture.create_view(&Default::default());
+
+    let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+        label: Some("Lumedity Android Frame Encoder"),
+    });
+
+    {
+        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            label: Some("Lumedity Android Triangle Pass"),
+            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                view: &view,
+                depth_slice: None,
+                resolve_target: None,
+                ops: wgpu::Operations {
+                    load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                    store: wgpu::StoreOp::Store,
+                },
+            })],
+            ..Default::default()
+        });
+
+        pass.set_pipeline(&pipeline);
+        pass.draw(0..3, 0..1);
+    }
+
+    queue.submit(Some(encoder.finish()));
+    queue.present(frame);
+
+    info!("ANDROID TRIANGLE FRAME: PRESENTED");
+
+    Ok(format!(
+        "Lumedity rendered one frame successfully.\nGPU: {}\nBackend: {:?}\nResolution: {}x{}",
+        adapter_info.name, adapter_info.backend, width, height,
+    ))
 }

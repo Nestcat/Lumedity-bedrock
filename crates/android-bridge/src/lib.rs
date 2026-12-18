@@ -1,6 +1,6 @@
+use jni::JNIEnv;
 use jni::objects::JClass;
 use jni::sys::jstring;
-use jni::JNIEnv;
 
 use tracing::info;
 
@@ -31,9 +31,7 @@ pub extern "system" fn Java_com_lumedity_bedrock_MainActivity_nativeDetectGpu(
 ) -> jstring {
     info!("Starting Lumedity GPU detection");
 
-    let report = pollster::block_on(
-        lumedity_renderer::detect_adapters()
-    );
+    let report = pollster::block_on(lumedity_renderer::detect_adapters());
 
     info!("Lumedity GPU detection completed");
 

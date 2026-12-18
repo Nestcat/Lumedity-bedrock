@@ -15,3 +15,6 @@ lumedity-app-core = { path = "../app-core" }
 lumedity-diagnostics = { path = "../diagnostics" }
 lumedity-renderer = { path = "../renderer" }
 pollster.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+ndk = { version = "0.9", features = ["nativewindow"] }

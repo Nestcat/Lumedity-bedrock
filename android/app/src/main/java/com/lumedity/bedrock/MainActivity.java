@@ -72,9 +72,42 @@ public class MainActivity extends Activity {
             }).start();
         });
 
-        layout.addView(title);
-        layout.addView(gpuButton);
-        layout.addView(status);
+android.view.SurfaceView renderView =
+    new android.view.SurfaceView(this);
+
+renderView.getHolder().addCallback(new android.view.SurfaceHolder.Callback() {
+    @Override
+    public void surfaceCreated(android.view.SurfaceHolder holder) {
+        android.util.Log.i("LumeditySurface", "Surface created");
+    }
+
+    @Override
+    public void surfaceChanged(
+        android.view.SurfaceHolder holder, int format, int width, int height
+    ) {
+        android.util.Log.i("LumeditySurface", "Surface size: " + width + "x" + height);
+    }
+
+    @Override
+    public void surfaceDestroyed(android.view.SurfaceHolder holder) {
+        android.util.Log.i("LumeditySurface", "Surface destroyed");
+    }
+});
+
+layout.addView(
+    renderView,
+    new LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        0,
+        1f
+    )
+);
+
+layout.addView(title);
+layout.addView(gpuButton);
+layout.addView(status);
+
+setContentView(layout);
 
         setContentView(layout);
     }

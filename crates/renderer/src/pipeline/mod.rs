@@ -180,33 +180,33 @@ pub fn test_triangle(device: &wgpu::Device, queue: &wgpu::Queue) -> bool {
     }
 
     let passed = match readback.slice(..).get_mapped_range() {
-    Ok(data) => {
-        let center = ((HEIGHT / 2) * ROW_BYTES + (WIDTH / 2) * 4) as usize;
-        let center_pixel = &data[center..center + 4];
-        let corner_pixel = &data[0..4];
+        Ok(data) => {
+            let center = ((HEIGHT / 2) * ROW_BYTES + (WIDTH / 2) * 4) as usize;
+            let center_pixel = &data[center..center + 4];
+            let corner_pixel = &data[0..4];
 
-        info!("Triangle center RGBA: {:?}", center_pixel);
-        info!("Triangle corner RGBA: {:?}", corner_pixel);
+            info!("Triangle center RGBA: {:?}", center_pixel);
+            info!("Triangle corner RGBA: {:?}", corner_pixel);
 
-        let center_colored = center_pixel[..3].iter().any(|&v| v > 0);
-        let corner_black = corner_pixel == [0, 0, 0, 255];
+            let center_colored = center_pixel[..3].iter().any(|&v| v > 0);
+            let corner_black = corner_pixel == [0, 0, 0, 255];
 
-        if center_colored && corner_black {
-            info!("TRIANGLE PIXEL TEST: PASSED");
-            true
-        } else {
-            tracing::warn!("TRIANGLE PIXEL TEST: FAILED");
+            if center_colored && corner_black {
+                info!("TRIANGLE PIXEL TEST: PASSED");
+                true
+            } else {
+                tracing::warn!("TRIANGLE PIXEL TEST: FAILED");
+                false
+            }
+        }
+
+        Err(error) => {
+            tracing::warn!("Triangle readback failed: {error}");
             false
         }
-    }
+    };
 
-    Err(error) => {
-        tracing::warn!("Triangle readback failed: {error}");
-        false
-    }
-};
+    readback.unmap();
 
-readback.unmap();
-
-passed
+    passed
 }

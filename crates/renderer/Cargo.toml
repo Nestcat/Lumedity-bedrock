@@ -8,3 +8,7 @@ authors.workspace = true
 [dependencies]
 wgpu.workspace = true
 tracing.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+ndk = { version = "0.9", features = ["nativewindow"] }
+raw-window-handle = "0.6.2"
