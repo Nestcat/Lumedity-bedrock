@@ -1,13 +1,13 @@
+#[cfg(target_os = "android")]
 use jni::JNIEnv;
-use jni::objects::JClass;
-use jni::sys::jstring;
 
 #[cfg(target_os = "android")]
-use jni::objects::JObject;
+use jni::objects::{JClass, JObject};
 
 #[cfg(target_os = "android")]
-use jni::sys::jint;
+use jni::sys::{jint, jstring};
 
+#[cfg(target_os = "android")]
 use tracing::info;
 
 #[cfg(target_os = "android")]
