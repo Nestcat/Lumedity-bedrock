@@ -33,7 +33,7 @@ pub extern "system" fn Java_com_lumedity_bedrock_MainActivity_nativeInitialize(
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_lumedity_bedrock_MainActivity_nativeRenderFrame(
+pub extern "system" fn Java_com_lumedity_bedrock_MainActivity_nativeDetectGpu(
     env: JNIEnv,
     _class: JClass,
 ) -> jstring {
@@ -50,7 +50,7 @@ pub extern "system" fn Java_com_lumedity_bedrock_MainActivity_nativeRenderFrame(
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_lumedity_bedrock_MainActivity_nativeDetectGpu(
+pub extern "system" fn Java_com_lumedity_bedrock_MainActivity_nativeRenderFrame(
     env: JNIEnv,
     _class: JClass,
     surface: JObject,
