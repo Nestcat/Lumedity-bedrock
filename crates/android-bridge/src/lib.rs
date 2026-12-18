@@ -1,9 +1,16 @@
 use jni::JNIEnv;
-use jni::objects::{JClass, JObject};
-use jni::sys::{jint, jstring};
+use jni::objects::JClass;
+use jni::sys::jstring;
+
+#[cfg(target_os = "android")]
+use jni::objects::JObject;
+
+#[cfg(target_os = "android")]
+use jni::sys::jint;
 
 use tracing::info;
 
+#[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_lumedity_bedrock_MainActivity_nativeInitialize(
     env: JNIEnv,
@@ -24,8 +31,9 @@ pub extern "system" fn Java_com_lumedity_bedrock_MainActivity_nativeInitialize(
         .into_raw()
 }
 
+#[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_lumedity_bedrock_MainActivity_nativeDetectGpu(
+pub extern "system" fn Java_com_lumedity_bedrock_MainActivity_nativeRenderFrame(
     env: JNIEnv,
     _class: JClass,
 ) -> jstring {
@@ -40,8 +48,9 @@ pub extern "system" fn Java_com_lumedity_bedrock_MainActivity_nativeDetectGpu(
         .into_raw()
 }
 
+#[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_lumedity_bedrock_MainActivity_nativeRenderFrame(
+pub extern "system" fn Java_com_lumedity_bedrock_MainActivity_nativeDetectGpu(
     env: JNIEnv,
     _class: JClass,
     surface: JObject,
