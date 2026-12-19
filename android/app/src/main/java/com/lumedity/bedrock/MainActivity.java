@@ -120,8 +120,9 @@ public class MainActivity extends Activity {
 
                             Log.i(TAG, "Renderer created");
 
-                            showRenderStatus(
-                                "Persistent renderer running"
+                                showRenderStatus(
+                                    "Persistent renderer running\n"
+                                    + "Surface: " + width + " x " + height
                             );
 
                             while (
