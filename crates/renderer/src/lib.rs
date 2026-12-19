@@ -1,3 +1,5 @@
+#[cfg(target_os = "android")]
+pub mod android;
 pub mod pipeline;
 
 use std::sync::mpsc;
